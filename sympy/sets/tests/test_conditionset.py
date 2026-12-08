@@ -300,3 +300,10 @@ def test_duplicate():
 def test_SetKind_ConditionSet():
     assert ConditionSet(x, Eq(sin(x), 0), Interval(0, 2*pi)).kind is SetKind(NumberKind)
     assert ConditionSet(x, x < 0).kind is SetKind(NumberKind)
+
+
+def test_issue_18881():
+    from sympy import ImageSet, Lambda, S, Symbol, Intersection, ConditionSet, Eq, Interval
+    n = Symbol("n", integer=True)
+    assert Intersection(ImageSet(Lambda(n, 2*n), S.Integers), ConditionSet(x, Eq(x, 1), S.Integers)) is S.EmptySet
+    assert Intersection(Interval(2, 5), ConditionSet(x, Eq(x, 1), S.Integers)) is S.EmptySet

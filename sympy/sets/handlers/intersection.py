@@ -28,8 +28,18 @@ def _(a, b):
 
 @intersection_sets.register(ConditionSet, Set)
 def _(a, b):
-    return ConditionSet(a.sym, a.condition, Intersection(a.base_set, b))
-
+    base = Intersection(a.base_set, b)
+    if base is S.EmptySet:
+        return S.EmptySet
+    if isinstance(a.condition, Eq):
+        val = None
+        if a.condition.lhs == a.sym:
+            val = a.condition.rhs
+        elif a.condition.rhs == a.sym:
+            val = a.condition.lhs
+        if val is not None and val.is_number and (val not in base):
+            return S.EmptySet
+    return ConditionSet(a.sym, a.condition, base)
 @intersection_sets.register(Naturals, Integers)
 def _(a, b):
     return a
